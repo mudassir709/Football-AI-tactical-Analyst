@@ -2,9 +2,10 @@
 
 The database contains two tables (\autoref{fig:er}) that are defined by the Prisma Schema. From this schema, Prisma creates a typed Client and an SQL migration for every modification. Each \texttt{User} will contain an ID, email address (unique and converted to all lower-case characters), name, bcrypt password hash and creation time. \autoref{tab:match-table} describes the \texttt{Match} table.
 
-\begin{figure}[H]
+% The ER diagram is almost a page tall, so it gets a page of its own
+\begin{figure}[p]
 	\centering
-	\includegraphics[width=\textwidth]{er}
+	\includegraphics[width=0.72\textwidth]{er}
 	\caption{Entity-relationship diagram}
 	\label{fig:er}
 \end{figure}
@@ -111,14 +112,7 @@ A second YOLOv8 model finds up to 32 known pitch landmarks in the image, such as
 	\label{fig:keypoints}
 \end{figure}
 
-Each fit is made on its own, so neighbouring fits can disagree slightly even though the real camera moved smoothly. On the first full half this made all movement paths jump across the video whenever a new fit arrived. The worker therefore smooths the camera model: it follows where four fixed points of the picture land on the pitch, smooths those positions over 1.5 seconds with a running median, and rebuilds $H$ from them. This cut the large jumps by about three quarters (\autoref{fig:camera-wobble}) while moving player positions by a median of only 0.16\,m.
-
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=0.9\textwidth]{camera_wobble}
-	\caption{Jumps of the camera model before and after smoothing}
-	\label{fig:camera-wobble}
-\end{figure}
+Each fit is made on its own, so neighbouring fits can disagree slightly even though the real camera moved smoothly. On the first full half this made all movement paths jump across the video whenever a new fit arrived. The worker therefore smooths the camera model: it follows where four fixed points of the picture land on the pitch, smooths those positions over 1.5 seconds with a running median, and rebuilds $H$ from them. This cut the large jumps by about three quarters while moving player positions by a median of only 0.16\,m.
 
 \subsection{Clean-up}
 \label{sec:cleanup}

@@ -4,7 +4,7 @@ The API in \texttt{backend/src/} is an Express 5 application in TypeScript. \tex
 
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=\textwidth]{backend_modules}
+	\includegraphics[width=0.8\textwidth]{backend_modules}
 	\caption{Modules of the backend and their dependencies}
 	\label{fig:backend-modules}
 \end{figure}
@@ -96,7 +96,8 @@ An upload is streamed to disk under a random name, so even 1\,GB never has to fi
 
 The stage modules know nothing about the queue or the web platform; they take and return pandas tables, so scripts and tests can use them directly. \autoref{fig:classes} shows the main classes.
 
-\begin{figure}[H]
+% The class diagram fills a whole page, so it gets a page of its own
+\begin{figure}[p]
 	\centering
 	\includegraphics[width=\textwidth]{classes_worker}
 	\caption{Main classes of the worker}
@@ -135,6 +136,34 @@ The stage modules know nothing about the queue or the web platform; they take an
 The analysis is slow, synchronous code, so the worker runs it in a separate thread; otherwise the event loop would block, the job's lock in the queue would not be renewed, and BullMQ would hand the job to another worker. The results file is written to a temporary file first and then renamed, so the API never serves a half-written file.
 
 During the long-video runs my laptop went to sleep while the GPU analysed the second half. When it woke up, the queue considered the job lost and started the 48-minute analysis again. The worker now saves a small ``done'' note with each finished job; when the same job comes back, it returns the saved result instead of analysing it again.
+
+% Excerpt of worker/worker.py: the "done" note that stops a finished job from running twice.
+% The minipage keeps the listing in one piece, so the full-page class diagram can never land inside it.
+\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=Python, floatplacement=H, caption={The ``done'' note in \texttt{worker.py} (excerpt)}, label={lst:done-note}]
+def job_fingerprint(job: Job) -> str:
+    """Tells one run of a job apart from the next: a re-analysis creates a new
+    job (new creation time), while a job handed out again after a stall keeps it."""
+    return f"{job.id}:{job.timestamp}"
+
+async def analyse(job: Job) -> dict[str, Any]:
+    ...
+    # This exact job already finished before (e.g. the computer slept and the
+    # queue handed it out again): send back the saved summary, don't redo it.
+    note = finished_note(match_id)
+    if note.exists() and all(path.exists() for path in outputs):
+        saved = json.loads(note.read_text(encoding="utf-8"))
+        if saved.get("job") == job_fingerprint(job):
+            return {**result, "summary": saved["summary"]}
+    ...  # the analysis itself
+    # Save the "done" note. Written to a temporary
+    # file first, so a half-written note is never read.
+    temporary = note.with_suffix(".tmp")
+    temporary.write_text(json.dumps({"job": job_fingerprint(job), "summary": summary}), encoding="utf-8")
+    temporary.replace(note)
+    return {**result, "summary": summary}
+\end{lstlisting}
+\end{minipage}
 
 \paragraph{The remote GPU service.} \texttt{gpu\_\allowbreak{}server.\allowbreak{}py} is a small FastAPI service that runs the same pipeline on a GPU machine (\autoref{fig:gpu-sequence}). Only the computation moves there; the queue, database and storage stay on the main server, so that server never has to be reachable from the internet. A full half is over 500\,MB, so the video is uploaded in 50\,MB pieces. If the GPU service cannot be reached, the worker analyses the video locally.
 
@@ -176,6 +205,43 @@ The dashboard is a React single-page application in \texttt{frontend/src/}. \aut
 \label{sec:overlay-sync}
 
 Keeping the drawings on the players in every frame was the main difficulty of the frontend. The overlay is redrawn for every displayed frame using \texttt{request\allowbreak{}Video\allowbreak{}Frame\allowbreak{}Callback}~\cite{rvfc}, which reports the exact time of the frame on screen; the ordinary \texttt{timeupdate} event lagged up to a quarter of a second and the markers trailed the players. Only every second or fourth frame is analysed, so positions are interpolated between analysed frames. Paths and heatmaps are defined on the pitch, so they are projected into each frame with that frame's camera matrix, which keeps a heatmap painted on the grass while the camera pans. The canvas is redrawn directly, outside React, because re-rendering the component tree 25 to 50 times a second would be far too slow.
+
+% Excerpt of frontend/src/components/VideoAnalysis.tsx: the loop that redraws the overlay for every video frame
+\begin{lstlisting}[language=TypeScript, floatplacement=H, caption={Redrawing the overlay for every video frame in \texttt{VideoAnalysis.tsx}}, label={lst:frame-loop}]
+// Redraw every time the video shows a new frame. requestVideoFrameCallback
+// tells me the exact time of the frame that's on screen, so the drawings
+// never lag behind the players. Browsers that don't have it fall back to
+// requestAnimationFrame (about 60 times a second) and video.currentTime.
+// The function returned at the end stops the loop when the page is closed.
+useEffect(() => {
+  const video = videoRef.current;
+  if (!video) return;
+  let handle = 0;
+  let stopped = false;
+  if ("requestVideoFrameCallback" in HTMLVideoElement.prototype) {
+    const onFrame: VideoFrameRequestCallback = (_now, metadata) => {
+      if (stopped) return;
+      draw(metadata.mediaTime);
+      handle = video.requestVideoFrameCallback(onFrame);
+    };
+    handle = video.requestVideoFrameCallback(onFrame);
+    return () => {
+      stopped = true;
+      video.cancelVideoFrameCallback(handle);
+    };
+  }
+  const onAnimationFrame = () => {
+    if (stopped) return;
+    draw(video.currentTime);
+    handle = requestAnimationFrame(onAnimationFrame);
+  };
+  handle = requestAnimationFrame(onAnimationFrame);
+  return () => {
+    stopped = true;
+    cancelAnimationFrame(handle);
+  };
+}, [draw]);
+\end{lstlisting}
 
 \begin{longtable}{|p{0.24\textwidth}|p{0.29\textwidth}|p{0.38\textwidth}|}
 	\hline

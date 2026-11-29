@@ -179,13 +179,6 @@ Every service has a Dockerfile, and \texttt{docker-compose.\allowbreak{}yml} con
 	\label{fig:deployment}
 \end{figure}
 
-The GitHub Actions workflow runs on every push (\autoref{fig:cicd}). The backend, frontend and worker jobs type-check, lint and run their unit and API tests in parallel. If they pass, the system job starts the whole platform in Docker and runs the system tests against it, and only then are the Docker images built and, on the main branch, published. A published image has therefore passed every test level.
-
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=0.6\textwidth]{cicd}
-	\caption{The CI/CD pipeline}
-	\label{fig:cicd}
-\end{figure}
+The GitHub Actions workflow runs on every push. The backend, frontend and worker jobs type-check, lint and run their unit and API tests in parallel. If they pass, the system job starts the whole platform in Docker and runs the system tests against it, and only then are the Docker images built and, on the main branch, published. A published image has therefore passed every test level.
 
 All settings come from environment variables (\autoref{tab:env}). The API validates them with a Zod schema at start-up, so a missing or malformed value stops the server with a clear message instead of failing later inside a request.

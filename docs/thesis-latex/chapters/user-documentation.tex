@@ -203,20 +203,13 @@ The upload page (\autoref{fig:upload}) has three steps: choose the video by clic
 
 \subsection{Following and cancelling the analysis}
 
-While a video is analysed, its page shows a progress bar with the current step (\autoref{fig:in-progress}): preparing the video, detecting and tracking players, mapping positions to the pitch, assigning teams, analysing tactics and saving. The page updates live; the user can leave it, close the browser or upload more matches, and the analysis continues on the server. The match list shows the same progress in the match's row (\autoref{fig:list-progress}), and \autoref{tab:steps} explains the steps. If a step fails, the worker tries the whole analysis once more after 10 seconds, and the bar shows \emph{Retrying after an error} in the meantime.
+While a video is analysed, its page shows a progress bar with the current step (\autoref{fig:in-progress}): preparing the video, detecting and tracking players, mapping positions to the pitch, assigning teams, analysing tactics and saving. The page updates live; the user can leave it, close the browser or upload more matches, and the analysis continues on the server. The match list shows the same progress in the match's row, and \autoref{tab:steps} explains the steps. If a step fails, the worker tries the whole analysis once more after 10 seconds, and the bar shows \emph{Retrying after an error} in the meantime.
 
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=\textwidth]{08_match_in_progress}
 	\caption{An analysis in progress, with the \emph{Cancel analysis} button}
 	\label{fig:in-progress}
-\end{figure}
-
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=\textwidth]{09_matches_live_progress}
-	\caption{Live progress on the match list}
-	\label{fig:list-progress}
 \end{figure}
 
 \begin{table}[H]
@@ -273,13 +266,6 @@ A finished match shows the video with its drawings and controls on the left and 
 	\caption{Video controls}
 	\label{tab:controls}
 \end{table}
-
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=\textwidth]{22_full_screen}
-	\caption{Full-screen mode}
-	\label{fig:fullscreen}
-\end{figure}
 
 The layer buttons (\autoref{fig:layers}) switch the drawings on the video and on the board on and off; a filled dot means the layer is visible.
 
@@ -390,7 +376,8 @@ The \emph{Summary} tab (\autoref{fig:summary}) compares the two teams with the m
 
 The \emph{AI coaching report} tab writes a short report with \emph{Generate report} in about 10--30 seconds (\autoref{fig:report}). It names the teams by kit colour and the players by position, is based only on the measured numbers, and is stored with the match.
 
-\begin{figure}[H]
+% This tall screenshot goes to the top of the next page, so the text after it fills this page
+\begin{figure}[t]
 	\centering
 	\includegraphics[width=0.62\textwidth]{21_coaching_report}
 	\caption{The AI coaching report of a full half}
@@ -403,7 +390,7 @@ The \emph{AI coaching report} tab writes a short report with \emph{Generate repo
 
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=\textwidth]{24_matches_failed_and_delete_confirm}
+	\includegraphics[width=0.68\textwidth]{24_matches_failed_and_delete_confirm}
 	\caption{A failed analysis and the delete confirmation}
 	\label{fig:delete}
 \end{figure}
@@ -411,14 +398,7 @@ The \emph{AI coaching report} tab writes a short report with \emph{Generate repo
 \section{Messages and troubleshooting}
 \label{sec:messages}
 
-Errors appear in red next to the action that caused them, or on the row and page of the affected match (\autoref{fig:failed}). \autoref{tab:errors} lists the error messages and what to do about them.
-
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=0.85\textwidth]{23_match_failed}
-	\caption{The page of a match whose analysis failed}
-	\label{fig:failed}
-\end{figure}
+Errors appear in red next to the action that caused them, or on the row and page of the affected match. \autoref{tab:errors} lists the error messages and what to do about them.
 
 \begin{longtable}{|p{0.36\textwidth}|p{0.55\textwidth}|}
 	\hline

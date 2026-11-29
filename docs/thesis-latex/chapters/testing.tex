@@ -63,28 +63,30 @@ The 42 backend tests are written using Vitest~\cite{vitest} and SuperTest~\cite{
 
 The system tests are run against the entire platform inside Docker, via nginx, using HTTP and the WebSocket like a browser; nothing is mocked. These tests do take around 11 minutes locally, mostly a real analysis on the CPU.
 
-\begin{table}[H]
-	\centering
-	\begin{tabular}{|p{0.30\textwidth}|p{0.60\textwidth}|}
-		\hline
-		\textbf{Test} & \textbf{Expected and observed result} \\
-		\hline
-		Health, deep link, unknown path & Health check reports all parts up; a direct link loads the dashboard; unknown API paths answer 404. \\
-		\hline
-		Log-in rules (4 tests) & Pages need a log-in; invalid registrations are refused; log-in and log-out work. \\
-		\hline
-		Non-videos & A text file and a disguised text file are refused. \\
-		\hline
-		Video without players & A video of plain grass fails after one retry with ``No players were detected''. \\
-		\hline
-		Full analysis & A 3-second clip is analysed with live progress updates over the WebSocket; the results have position labels; another user gets 404; re-analyse and delete work. \\
-		\hline
-		Cancelling & A queued analysis stops at once, a running one within 60\,s (observed: 4\,s). \\
-		\hline
-	\end{tabular}
+% This table may break across pages (so the page before it is not left half empty);
+% single line spacing keeps its rows as compact as the other tables.
+\begin{spacing}{1}
+\begin{longtable}{|p{0.30\textwidth}|p{0.60\textwidth}|}
+	\hline
+	\textbf{Test} & \textbf{Expected and observed result} \\
+	\hline
+	\endhead
+	Health, deep link, unknown path & Health check reports all parts up; a direct link loads the dashboard; unknown API paths answer 404. \\
+	\hline
+	Log-in rules (4 tests) & Pages need a log-in; invalid registrations are refused; log-in and log-out work. \\
+	\hline
+	Non-videos & A text file and a disguised text file are refused. \\
+	\hline
+	Video without players & A video of plain grass fails after one retry with ``No players were detected''. \\
+	\hline
+	Full analysis & A 3-second clip is analysed with live progress updates over the WebSocket; the results have position labels; another user gets 404; re-analyse and delete work. \\
+	\hline
+	Cancelling & A queued analysis stops at once, a running one within 60\,s (observed: 4\,s). \\
+	\hline
 	\caption{System tests (all pass)}
 	\label{tab:system-tests}
-\end{table}
+\end{longtable}
+\end{spacing}
 
 \section{Accuracy against hand-annotated frames}
 \label{sec:accuracy}
@@ -119,7 +121,7 @@ The seven ``missed'' people were all substitutes waiting off the pitch at the ha
 
 The five 30-second Bundesliga clips~\cite{dfl} each took 36--40 seconds on an NVIDIA L4. A camera model was found in every frame with a mean landmark error of 0.19--0.26\,m, every formation window was classified, and the top speeds of 23.6--28.8\,km/h are realistic sprint values.
 
-My supervisor asked for at least one long video, and I analysed two complete halves in Standard mode on an L4 (\autoref{tab:long-videos}, \autoref{fig:long-stages}).
+My supervisor asked for at least one long video, and I analysed two complete halves in Standard mode on an L4 (\autoref{tab:long-videos}).
 
 \begin{table}[H]
 	\centering
@@ -143,13 +145,6 @@ My supervisor asked for at least one long video, and I analysed two complete hal
 	\caption{Analysis of two full halves on an NVIDIA L4}
 	\label{tab:long-videos}
 \end{table}
-
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=\textwidth]{long_video_stages}
-	\caption{Processing time of the two halves per stage}
-	\label{fig:long-stages}
-\end{figure}
 
 Processing took about as long as the video itself. Detection and tracking used about 31 minutes per half, and the browser-playable copy, encoded on the pod's CPU, another 11--15 minutes. The GPU used at most 1.8\,GB of its 24\,GB, so a smaller and cheaper GPU would do, and memory stayed below 4.5\,GB because frames are streamed. The distances of 55--63\,km per team correspond to about 6\,km per player, a realistic value for a half. The per-position top speeds, however, reached 40\,km/h: over a half, a position's best second can be set by a single tracking error, so for long videos this number is not reliable.
 
@@ -213,7 +208,9 @@ Both the processing time and the resulting file size grows linearly by the lengt
 \section{Lessons learnt}
 
 % This table may break across pages; single line spacing keeps its rows as compact as the other tables.
+% Its rows also get a little less padding (only inside this table), so the chapter ends on one page.
 \begin{spacing}{1}
+\renewcommand{\arraystretch}{1.0}
 \begin{longtable}{|p{0.45\textwidth}|p{0.45\textwidth}|}
 	\hline
 	\textbf{Problem found} & \textbf{Change} \\
@@ -252,5 +249,7 @@ Every new kind of footage exposed problems the earlier tests could not have foun
 
 \section{Limitations}
 \label{sec:limitations}
+% Let this page hold two more lines, so the chapter's last two lines do not end up alone on a new page
+\enlargethispage{2\baselineskip}
 
 The largest limitation is the single camera: only what it shows is analysed, and players cannot be identified over a match, which is why labels follow positions. Events such as passes and shots are not detected, the ball is found in only about half of the frames of a full half, and top speeds over a half are unreliable. The accuracy check covers only 20 frames annotated by me. Footage of the whole pitch, reading shirt numbers, and analysing a match in segments on several workers in parallel are the most useful next steps.

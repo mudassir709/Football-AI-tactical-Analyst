@@ -82,34 +82,46 @@ sequenceDiagram
 
 %% ==== er
 erDiagram
-  User ||--o{ Match : "uploads"
+  direction TB
+  User ||--o{ Match : "uploads (1 to many, ON DELETE CASCADE)"
+  Match }o--|| MatchStatus : "status"
   User {
-    String id PK "cuid"
-    String email UK
-    String name
-    String passwordHash "bcrypt, cost 12"
-    DateTime createdAt
+    TEXT id PK "NOT NULL, cuid"
+    TEXT email UK "NOT NULL, unique index"
+    TEXT name "NOT NULL"
+    TEXT passwordHash "NOT NULL, bcrypt, cost 12"
+    TIMESTAMP(3) createdAt "NOT NULL, DEFAULT now"
   }
   Match {
-    String id PK "cuid, also the job ID"
-    String userId FK
-    String title
-    MatchStatus status "QUEUED, PROCESSING, COMPLETED, FAILED, CANCELLED"
-    String analysisMode "standard or quick"
-    Int progress "0 to 100"
-    String stage "nullable"
-    String errorMessage "nullable"
-    String originalFilename
-    Int fileSizeBytes
-    String videoPath "relative to storage"
-    String playbackPath "nullable, H.264 copy"
-    String resultPath "nullable, results JSON"
-    Json summary "nullable, headline numbers"
-    String report "nullable, Markdown"
-    DateTime createdAt
-    DateTime updatedAt
-    DateTime completedAt "nullable"
+    TEXT id PK "NOT NULL, cuid, also the job ID"
+    TEXT userId FK "NOT NULL, index (userId, createdAt)"
+    TEXT title "NOT NULL"
+    MatchStatus status "NOT NULL, DEFAULT QUEUED"
+    TEXT analysisMode "NOT NULL, DEFAULT standard"
+    INTEGER progress "NOT NULL, DEFAULT 0, 0 to 100"
+    TEXT stage "NULL, current step"
+    TEXT errorMessage "NULL"
+    TEXT originalFilename "NOT NULL"
+    INTEGER fileSizeBytes "NOT NULL"
+    TEXT videoPath "NOT NULL, relative to storage"
+    TEXT playbackPath "NULL, H.264 copy"
+    TEXT resultPath "NULL, results JSON"
+    JSONB summary "NULL, headline numbers"
+    TEXT report "NULL, Markdown"
+    TIMESTAMP(3) createdAt "NOT NULL, DEFAULT now"
+    TIMESTAMP(3) updatedAt "NOT NULL, set on every change"
+    TIMESTAMP(3) completedAt "NULL"
   }
+  MatchStatus {
+    ENUM QUEUED
+    ENUM PROCESSING
+    ENUM COMPLETED
+    ENUM FAILED
+    ENUM CANCELLED
+  }
+  style User fill:#dbeafe,stroke:#1e40af
+  style Match fill:#dcfce7,stroke:#166534
+  style MatchStatus fill:#fef3c7,stroke:#92400e
 
 %% ==== status
 stateDiagram-v2
@@ -192,54 +204,6 @@ sequenceDiagram
     W->>G: GET /jobs/{id}/results and /playback
     W->>G: DELETE /jobs/{id}
   end
-
-%% ==== classes_worker
-classDiagram
-  direction LR
-  class FootballDetector {
-    +imgsz: int
-    +detect_batch(frames) list
-  }
-  class FootballTracker {
-    +update(detections, timestamp) tuple
-    +reset()
-    -_select_ball(balls) Detections
-  }
-  class PitchKeypointDetector {
-    +detect_batch(frames) list
-  }
-  class HomographyEstimator {
-    +max_reuse: int
-    +update(xy, confidence) tuple
-    +reset()
-  }
-  class Homography {
-    +matrix: ndarray 3x3
-    +n_inliers: int
-    +reprojection_error: float
-    +fit(image_points, pitch_points)$ Homography
-    +image_to_pitch(points) ndarray
-  }
-  class PitchDimensions {
-    +length: float = 105
-    +width: float = 68
-    +keypoints: ndarray 32x2
-  }
-  class TeamAssignment {
-    +track_teams: dict
-    +team_colours_bgr: ndarray
-    +agreement: Series
-    +referee_ids: frozenset
-    +team_colour_hex(team) str
-  }
-  class FormationResult {
-    +windows: DataFrame
-    +positions: DataFrame
-    +changes: DataFrame
-  }
-  HomographyEstimator --> Homography : creates
-  HomographyEstimator --> PitchDimensions : uses
-  FootballTracker ..> FootballDetector : consumes detections
 
 %% ==== frontend_components
 flowchart TB
