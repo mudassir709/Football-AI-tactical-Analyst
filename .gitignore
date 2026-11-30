@@ -40,3 +40,7 @@ storage/
 
 # GPU service upload bundle (worker/gpu/make_bundle.py)
 tactical-eye-gpu.zip
+
+# Thesis documentation sources: kept on this machine only, not in the repository
+docs/thesis/
+docs/thesis-latex/
